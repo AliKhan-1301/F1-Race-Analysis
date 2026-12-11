@@ -1,4 +1,4 @@
-fastf1>=3.10
+requests
 matplotlib
 pandas
 numpy
