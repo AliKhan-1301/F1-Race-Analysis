@@ -1,0 +1,5 @@
+fastf1>=3.10
+matplotlib
+pandas
+numpy
+jupyter
