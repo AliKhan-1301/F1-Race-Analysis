@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitwall • Hungarian GP race control</title>
+<link rel="stylesheet" href="grid.css">
+<link rel="stylesheet" href="race-audio.css">
+</head>
+<body>
+<nav><a href="index.html" class="logo"><em>///</em> PITWALL</a><div class="row"><a href="index.html">Race analysis</a><a href="sprint.html">Sprint</a><button id="help">How to play</button></div></nav>
+<header>
+<div><small><i class="flag"></i> HUNGARY &nbsp; / &nbsp; 2025</small><h1>Grand Prix</h1></div>
+<div class="options">
+<label>Session<select id="session"><option value="race">Race with incidents</option><option value="drill">Red flag challenge</option><option value="clear">Race without incidents</option><option value="replay">Recorded race replay</option></select></label>
+<label id="driverLabel">Your driver<select id="driver"></select></label>
+<button id="go" class="primary">Start race</button>
+</div></header>
+<div id="context"></div>
+<main>
+<section>
+<div class="screen">
+<div class="bar"><b id="signal">Grid</b><span id="lap"></span><span id="clock"></span><span id="weather"></span></div>
+<div class="stage" id="stage">
+<canvas id="world" aria-label="Race camera"></canvas>
+<canvas id="map" width="444" height="314" aria-label="Track positions"></canvas>
+<div id="tag"></div><div id="speed"></div>
+<div id="incident"></div>
+<div id="action"></div>
+</div>
+<div class="controls"><div class="row"><button id="view">Camera</button><select id="rate" aria-label="Time scale"><option value="1">1×</option><option value="5">5×</option><option value="15" selected>15×</option><option value="40">40×</option><option value="80">80×</option></select><button id="audio">Sound off</button></div><div class="row"><button id="mine">My car</button><button id="reset">Reset</button></div></div>
+<div id="soundDeck" hidden></div>
+<div id="seek" hidden><input id="slider" type="range" min="0" max="5794" value="0" step=".1" aria-label="Replay time"><select id="moments" aria-label="Key moments"></select></div>
+</div>
+<div class="panel" id="panel">
+<div class="row wide"><h2 id="heading">Pit wall</h2><b id="position"></b></div>
+<div id="metrics"></div>
+<div id="strategy"><div class="row wide"><small id="tyreLabel">Starting compound</small><label class="inline">Pace<select id="pace"><option value="save">Conserve</option><option value="race" selected>Normal</option><option value="attack">Attack</option></select></label></div>
+<div class="row tyres" id="tyres"></div>
+<div class="row wide" id="pitRow"><p id="advice"></p><button class="primary" id="box">Call pit stop</button></div>
+</div>
+<p id="summary"></p>
+</div>
+<div class="panel" id="telemetry"><div class="row wide"><h2>Lap times</h2><small id="chartKey"></small></div>
+<svg id="laps" viewBox="0 0 720 148" aria-label="Lap times in seconds"></svg><p id="detail"></p><div id="stintBars"></div><p id="record"></p></div>
+<div class="panel"><div class="row wide"><h2>Team standings</h2><small id="teamKey">Projected points</small></div><div id="teams"></div><p>Points for the top ten finishers in this race only.</p></div>
+</section>
+<aside>
+<div class="panel timing"><div class="row wide"><h2>Live timing</h2><small>20 cars · 10 teams</small></div>
+<p>Tap a driver to follow their car.</p>
+<div class="line labels"><span>P</span><span>Driver / team</span><span>Gap</span><span>Tyre</span><span>Last lap</span></div>
+<div id="board"></div></div>
+<div class="panel"><div class="row wide"><h2>Race control</h2><small id="eventKind"></small></div><div id="events"></div></div>
+</aside>
+</main>
+<details><summary>Timing sources and simulation assumptions</summary>
+<p>Recorded replay uses 1,368 completed laps, starting grid, pit laps and classification from <a href="https://api.jolpi.ca/ergast/f1/2025/14/results.json">Jolpica · 2025 round 14</a>. Tyres, track temperatures and selected steward messages come from <a href="https://api.openf1.org/v1/stints?session_key=9928">OpenF1 session 9928</a> · <a href="https://api.openf1.org/v1/race_control?session_key=9928">Race control</a> · <a href="https://api.openf1.org/v1/weather?session_key=9928">Weather</a>. Replay interpolates positions between timing lines. Speeds, racing lines, pit animations and camera views are reconstructions. Gaps marked ~ are approximate. Recorded time penalties are included in final classification.</p>
+<p>In simulated sessions, each car starts with its race-day median fuel-adjusted pace after removing starts, pit laps, out-laps and slow outliers. The model combines this pace with Hungary’s Medium and Hard degradation estimates, a hypothetical Soft curve, tyre wear, traffic, slipstream and a simplified pit lane. Rivals adapt their recorded stop plans. Simulated contact can require a front wing change. The HUD shows the selected pace model’s approximate tyre range. A single-compound finish carries a 30-second game penalty. Neutralisation rules, retirement scenarios and restart order are simplified. No invented incidents appear in recorded replay.</p>
+<p><a href="audio-credits.html">Car recordings and credits</a> · <a href="circuit.txt">Circuit geometry credit</a> · <a href="three-license.txt">Three.js licence</a> · <a href="https://github.com/AliKhan-1301/F1-Race-Analysis">Original research</a> · <a href="hungary-grid.csv" download>Download lap data</a></p></details>
+<dialog id="guide"><h2>Manage a full race</h2>
+<p>Choose a driver, pick a starting tyre and start the race. The car steers itself. Increase playback speed to cover the 70 laps faster.</p>
+<p><b>Attack</b> gains up to 0.42 seconds a lap and uses 36% more tyre life. <b>Conserve</b> costs 0.52 seconds but saves 22% wear. Pick a different compound and call a stop before your grip runs out. Use two compounds to avoid a game penalty.</p>
+<p><b>Yellow</b> slows the field. The <b>safety car</b> bunches the pack and can reduce the cost of a stop. A <b>red flag</b> suspends racing. Keep or change your tyres, then restart. Choose Red flag challenge to try this on lap one.</p>
+<p>Turn on Sound and select a driver in Live timing. The camera and recording follow that driver. Some recordings stream from YouTube or SoundCloud and may need a tap on the player. Your strategy controls stay with your driver. Recorded replay is read-only, with a slider to revisit key moments.</p>
+<button class="primary" id="close">Got it</button></dialog>
+<script src="race-audio.js"></script><script src="maps.js"></script><script src="track.js"></script><script src="grid-data.js"></script><script src="grid-engine.js"></script>
+<script src="three.min.js"></script><script src="grid-view.js"></script><script src="grid-ui.js"></script>
+</body></html>

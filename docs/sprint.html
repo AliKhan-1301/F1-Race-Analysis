@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Pitwall • Live race</title>
+<style>
+*{box-sizing:border-box}body{background:#090d12;color:#edf1f6;font:15px Arial,sans-serif;margin:0 auto;width:min(1230px,94%);--l:#baff45;--b:#29313c;--m:#a7b4c6}nav,.row,header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:16px 0;border-bottom:1px solid var(--b)}strong{font:italic 1000 24px Arial;letter-spacing:-1px}b,strong i{color:var(--l)}a,p,footer,small{color:var(--m);line-height:1.45}button,select{background:#1c2430;color:white;padding:11px 14px;border:1px solid #35404e;border-radius:8px;cursor:pointer;font:bold 14px Arial}button:hover,select:hover,.selected{border-color:var(--l);color:var(--l)}button:disabled{opacity:.45;cursor:default}.go{background:var(--l);color:#101609;min-width:126px}.go:hover{color:black;background:#d6ff93}header{margin:16px 0}header select{font-size:21px;letter-spacing:-.5px;background:none}option{background:#151b23}main,.plots{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}article,aside,figure,dialog{background:#121820;border:1px solid var(--b);border-radius:15px;padding:18px;color:inherit;margin:0;min-width:0}dialog{margin:auto;width:min(470px,94%)}dialog::backdrop{background:#000b}article{background:radial-gradient(#242e39 1px,transparent 1px) 0 0/15px 15px,#111720;display:flex;flex-direction:column;justify-content:space-between}#course{width:100%;height:clamp(270px,26vw,365px);overflow:visible}h2,h3,p{margin:0}h2{font-size:19px}h3{font-size:15px}small{font: bold 11px monospace;letter-spacing:1px;text-transform:uppercase}.timing{display:grid;grid-template-columns:30px 1fr 72px 64px 80px;align-items:center;font-size:14px;padding:7px 2px;background:#111720;font-variant-numeric:tabular-nums}.timing span:last-child{text-align:right}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}aside{display:grid;gap:13px}p{font-size:14px}.choices{display:flex;gap:6px}.choices button{flex:1;padding:10px 3px}.choices span{display:block;font-size:12px;color:var(--m);margin-top:5px;font-weight:400}#tip{padding:12px;background:#1b2925;border-left:3px solid var(--l);line-height:1.45;font-size:14px}progress{width:100%;accent-color:var(--l);height:12px}#pit{width:100%}.plots{grid-template-columns:repeat(3,1fr)}figure svg{width:100%;display:block}figure p{font-size:13px}footer{padding:20px 0;font-size:13px}.section{margin:20px 0 12px}#state{color:var(--l)}dialog p{margin:16px 0}#result{font-size:18px;color:var(--l)}@media(max-width:850px){main,.plots{grid-template-columns:1fr}#course{height:240px}article,aside{padding:12px}.timing{grid-template-columns:22px 1fr 58px 49px 65px;font-size:12px}nav a{font-size:13px}strong{font-size:19px}header select{font-size:16px}.row{gap:6px}button,select{padding:10px}header{margin:10px 0}}
+
+article{background:radial-gradient(ellipse at 50% 44%,#14373b66,transparent 72%),linear-gradient(#21303a55 1px,transparent 1px),linear-gradient(90deg,#21303a55 1px,transparent 1px),#0c151d;background-size:auto,24px 24px,24px 24px,auto;overflow:hidden}
+#course{overflow:hidden;height:clamp(245px,23vw,345px)}
+#cars g{filter:drop-shadow(0 0 1px #020508)}
+#cars #car0{filter:drop-shadow(0 0 2px #baff45)}
+#duel{background:#0c1019;border:1px solid #384752;padding:12px;border-radius:12px;margin:6px 0}
+#meter{background:repeating-linear-gradient(90deg,#303b4c 0 3px,#222b39 3px 5px);height:18px;border-radius:5px;position:relative;margin:12px 0;overflow:hidden}
+#zone,#needle{position:absolute;height:100%;background:var(--l);width:24%;box-shadow:0 0 15px #baff4588}
+#needle{background:white;width:4px;box-shadow:0 0 0 2px black;transform:translateX(-50%)}
+#strike{font-style:italic;text-transform:uppercase;letter-spacing:.6px}
+#strike:disabled{opacity:.75}
+#feedback{font-size:14px;flex:1;min-width:140px}
+#feed{color:#77deff;font-size:13px;min-height:20px}
+#camera,#sound{padding:7px 10px;font-size:12px}
+#medal{font-size:32px;font-style:italic;font-weight:900;color:var(--l)}
+#finish{background:linear-gradient(140deg,#203532,#111620 65%)}
+#course.boost{filter:drop-shadow(0 0 7px #adff4744)}
+@media(max-width:650px){#course{height:200px}article{padding:9px}#duel{padding:9px}nav{gap:5px}#feedback{font-size:12px}#strike{min-width:90px}}
+
+#stage{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#22243c;margin:9px 0;touch-action:pan-y}
+#world{width:100%;display:block;aspect-ratio:1.85}
+#stage #course{position:absolute;right:2%;top:3%;width:24%;height:29%;filter:drop-shadow(0 2px 3px #080915);background:#0a102878;border-radius:12px}
+#stage.map #world{visibility:hidden}#stage.map #course{width:100%;height:100%;inset:0}
+#hud,#drive,#notice{position:absolute;text-shadow:0 2px 5px black;pointer-events:none}
+#hud{top:6%;left:4%;font:italic 900 clamp(18px,3vw,38px) Arial}#hud small{display:block;color:white}
+#drive{bottom:4%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:end}
+#drive button{pointer-events:auto;background:#091128a8;border-color:#ffffff80;font-size:21px;min-width:48px;touch-action:manipulation}
+#notice{top:32%;width:100%;text-align:center;font-weight:900;font-style:italic;color:white}
+#hint{text-align:center;color:#cfdae8;font-size:13px}
+#stage:fullscreen{display:grid;place-items:center;background:black}#stage:fullscreen canvas{max-height:100vh;object-fit:contain}
+@media(max-width:600px){#world{aspect-ratio:1.35}#notice{font-size:12px}#drive button{padding:6px}#hud small{font-size:9px}}
+aside{align-content:center;gap:22px}#plan{font-size:26px}#decision button{width:100%;margin:4px 0}#forecast{font-size:28px;margin:6px 0}#summary{font-size:13px}#tip{font-size:16px}#run[hidden]{display:none}body.call #decision{animation:appear .3s ease-out}@keyframes appear{from{opacity:.1}}@media(max-width:850px){body.call aside{grid-row:1}body.call #stage{display:none}aside{gap:12px}}
+
+aside{gap:13px}#plan{font-size:20px}#compounds button{border-top:3px solid var(--tyre);line-height:1.5;padding:8px 1px}#compounds .selected{background:#303e26;box-shadow:inset 0 0 0 1px var(--l)}#compounds span{margin:0;color:white}#pace,#when{padding:8px;font-size:14px}#decision button{margin:2px 0}#run{width:100%}#tip{font-size:14px}#strategy{font-size:13px}#strategy select{font-size:14px;padding:8px}#stage{margin:5px 0}body.call #stage{display:block}
+@media(max-width:850px){body.setup aside{grid-row:1}body.setup article{display:none}body.call aside{grid-row:auto}#stage #world{aspect-ratio:2.2}#stage{margin:2px}article,aside{padding:10px}aside{gap:8px}header{margin:6px 0}nav{padding:7px 0}#run{position:static}body.call #stage{display:block}}
+[hidden]{display:none!important}#top:empty{display:none}</style><link rel=stylesheet href="hd.css"><link rel=stylesheet href="race-audio.css"><body class=sprint>
+<nav><strong><i>///</i> PITWALL</strong><a href="grand-prix.html">Full grid</a><a href="index.html">Hungary 2025</a><button id=sound>Sound off</button></nav>
+<header><div class=row><select id=venue aria-label=Circuit></select><small>18 lap sprint</small></div><div id=top></div></header>
+<main><article><div class=row><small id=state></small><h2 id=lap></h2><small id=clock></small></div>
+<div id=stage><canvas id=world></canvas><div id=hud></div><div id=notice></div><svg id=course viewBox="-12 -12 324 214" aria-label="Circuit with three moving race cars"><path id=border stroke="#18252e" stroke-width="20" fill="none" stroke-linejoin="round"/><path id=road fill=none stroke="#e0e8f3" stroke-width=14 stroke-linejoin=round /><path id=kerb stroke="#f35764" stroke-width="14" stroke-dasharray="4 4" fill="none"/><path id=lane fill=none stroke="#29333f" stroke-width=12 stroke-linejoin=round /><path id=stripe stroke="#8290a1" stroke-dasharray="3 4" fill=none stroke-width=".6"/><g id=flag><path d="M0 -7V7" stroke="#fff" stroke-width="2"/><path d="M0 -7V7" stroke="#101720" stroke-width="2" stroke-dasharray="1 1"/></g><g id=cars></g></svg></div><div><div class=timing><small>Pos</small><small>Driver</small><small>Gap</small><small>Tyre</small><small>Last lap</small></div><div id=board></div></div></article>
+<aside><h2 id=plan></h2>
+<div class=choices id=compounds></div>
+<div class=row id=strategy><label for=when>Planned stop</label><div class=row><select id=when></select><select id=compound aria-label="Tyres after stop"><option value=S>Soft</option><option value=M>Medium</option><option value=H>Hard</option></select></div></div>
+<div class=row id=paceRow><label for=pace>Driving pace</label><select id=pace><option value=0>Save tyres</option><option value=1 selected>Normal</option><option value=2>Attack</option></select></div>
+<p id=tip></p><div id=launch><button class=go id=run>Start race</button></div>
+<div id=decision hidden><button class=go id=pit></button><button id=wait>Wait one lap</button></div>
+<div><div class=row><h3 id=rubber></h3><b id=health></b></div><progress id=life max=100></progress></div>
+<div><small>Projected finish</small><h2 id=forecast></h2><p id=summary></p></div>
+<button id=reset hidden>Restart race</button><div id="soundDeck" hidden></div></aside></main>
+<div class="row section"><h2>Live telemetry</h2><p>Solid = completed laps &nbsp; · &nbsp; Dashed = forecast</p></div><div class=plots id=plots></div>
+<footer><span>Simulated sprint · Illustrative tyre wear and pit times</span><a href="lab.html">Advanced strategy lab</a><a href="audio-credits.html">Car recordings and credits</a><a href=circuit.txt>Circuit data</a></footer><script src="race-audio.js"></script><script src=maps.js></script><script src=race.js></script><script src=chase.js></script></html>
