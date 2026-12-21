@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hungary 2025 strategy simulator</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111214; --surface: #191919; --line: #2c2d30; --grid: #2a2a2a;
+    --text: #efefef; --text-2: #9c9c9c;
+    --you: #338ced; --nor: #e76624; --pia: #00a888; --real: #9c9c9c;
+    --medium: #f2c300; --hard: #efefef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  p.lede { color: var(--text-2); margin: 0 0 20px; max-width: 760px; }
+  a { color: var(--you); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; color: var(--text-2); font-size: 13px; margin: 10px 0 4px; }
+  select, button { background: #232427; color: var(--text); border: 1px solid #3a3b3f; border-radius: 6px; padding: 6px 10px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover, select:hover { border-color: #5a5b60; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--you); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stint { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+  .presets button { font-size: 13px; padding: 4px 8px; }
+  .warn { color: #eb6263; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .muted { color: var(--text-2); font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile { background: #202124; border-radius: 8px; padding: 10px 12px; }
+  .tile .k { color: var(--text-2); font-size: 12px; }
+  .tile .v { font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tile .s { color: var(--text-2); font-size: 12px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+  svg text { fill: var(--text-2); font-size: 11px; }
+  #chartWrap { position: relative; }
+  #tip { position: absolute; pointer-events: none; background: #26272b; border: 1px solid #3a3b3f; border-radius: 6px; padding: 6px 8px; font-size: 12px; display: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .replay { display: grid; grid-template-columns: 1fr 340px; gap: 16px; margin-top: 16px; }
+  @media (max-width: 860px) { .replay { grid-template-columns: 1fr; } }
+  .tower { font-variant-numeric: tabular-nums; }
+  .lapcount { font-size: 28px; font-weight: 700; letter-spacing: .5px; }
+  .tower table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .tower td { padding: 7px 4px; border-top: 1px solid var(--line); }
+  .tower td.pos { width: 24px; font-weight: 700; }
+  .tower td.bar { width: 6px; padding: 0; }
+  .tower td.bar span { display: block; width: 4px; height: 22px; border-radius: 2px; }
+  .tower td.gap { text-align: right; }
+  .tyre { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 3px solid; font-size: 10px; font-weight: 700; text-align: center; line-height: 14px; margin-right: 4px; }
+  .pit { background: #eb6263; color: #111; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 3px; margin-left: 6px; }
+  .transport { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .transport input[type=range] { flex: 1; min-width: 160px; }
+  .seg button[aria-pressed=true] { background: var(--you); border-color: var(--you); color: #fff; }
+  details { margin-top: 10px; }
+  details table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  details td, details th { padding: 2px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+  footer { margin-top: 24px; color: var(--text-2); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hungary 2025: pick your own strategy</h1>
+  <p class="lede">Norris won by 0.7s on a one-stop; Piastri two-stopped. Choose your pit laps and tyres, and the model fitted to both McLarens' laps races your plan against theirs. Then press play to watch it lap by lap.</p>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="ctlH">
+      <h2 id="ctlH">Your strategy</h2>
+      <div class="row presets">
+        <button data-preset="norris">Norris plan</button>
+        <button data-preset="piastri">Piastri plan</button>
+        <button data-preset="best">Model's best</button>
+      </div>
+      <label>Pit stops</label>
+      <div class="row seg" id="stopsSeg">
+        <button data-stops="1">1 stop</button><button data-stops="2">2 stops</button>
+      </div>
+      <div id="stints"></div>
+      <div class="warn" id="warn" role="status"></div>
+      <h2 style="margin-top:14px">What if?</h2>
+      <label for="degX">Tyre degradation: <b id="degXv"></b></label>
+      <input type="range" id="degX" min="1" max="3" step="0.1" value="1">
+      <label for="pitL">Pit-lane loss per stop: <b id="pitLv"></b></label>
+      <input type="range" id="pitL" min="15" max="26" step="0.1">
+      <p class="muted">Only Medium and Hard: neither McLaren raced the Soft, so there is no data to fit it.</p>
+    </section>
+
+    <section class="card" aria-labelledby="gapH">
+      <div class="tiles" id="tiles"></div>
+      <h2 id="gapH">Gap to Norris's plan, lap by lap</h2>
+      <div class="legend">
+        <span><i style="background:var(--you)"></i>You</span>
+        <span><i style="background:var(--pia)"></i>Piastri plan (model)</span>
+        <span><i style="background:var(--real);background:repeating-linear-gradient(90deg,var(--real) 0 4px,transparent 4px 7px)"></i>Piastri, real race</span>
+      </div>
+      <div id="chartWrap"><svg id="chart" width="100%" viewBox="0 0 760 300" role="img" aria-label="Seconds behind Norris's plan for each lap"></svg><div id="tip"></div></div>
+      <p class="muted">Above zero means behind Norris. Each pit stop shows as a jump of about 20s, which fresher tyres then claw back.</p>
+      <details><summary class="muted">Show as table</summary><div id="tbl"></div></details>
+    </section>
+  </div>
+
+  <section class="card replay" aria-labelledby="repH">
+    <div>
+      <div class="row" style="justify-content:space-between">
+        <h2 id="repH" style="margin:0">Race replay</h2>
+        <div class="row seg" id="modeSeg">
+          <button data-mode="model">You vs McLaren plans</button>
+          <button data-mode="real">Real race</button>
+        </div>
+      </div>
+      <svg id="track" viewBox="0 0 600 340" width="100%" aria-label="Track map with car positions">
+        <path id="trackPath" d="M120,290 L420,290 C500,290 540,250 540,200 C540,160 510,140 480,140 L400,140 C370,140 360,120 380,95 L420,60 C440,35 420,20 395,20 L200,20 C150,20 130,45 150,75 L190,130 C205,155 190,175 160,175 L110,175 C70,175 50,205 60,240 C70,275 90,290 120,290 Z"
+          fill="none" stroke="#3a3b3f" stroke-width="18" stroke-linejoin="round"/>
+        <rect x="236" y="279" width="4" height="22" fill="#efefef"/>
+        <g id="cars"></g>
+      </svg>
+      <div class="transport">
+        <button id="play">Play</button>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Race time">
+        <select id="speed" aria-label="Replay speed">
+          <option value="40">40×</option><option value="100" selected>100×</option><option value="250">250×</option>
+        </select>
+      </div>
+      <p class="muted" id="modeNote"></p>
+    </div>
+    <div class="tower">
+      <div class="muted">LAP</div>
+      <div class="lapcount" id="lap">1 / 70</div>
+      <table id="towerTbl" aria-live="off"></table>
+      <p class="muted">Order among these cars only. Tyre badge shows compound and laps on that set.</p>
+    </div>
+  </section>
+
+  <footer>
+    Model: lap time = base pace + compound offset + degradation × tyre age − fuel burn, plus a fixed pit-lane loss, fitted to Norris's and Piastri's laps. No traffic, safety cars or lap-1 start, so model times run about 8s quicker than the real race.
+    The page runs the same model as <a href="https://github.com/AliKhan-1301/F1-Race-Analysis/blob/main/strategy_sim.py">strategy_sim.py</a>; <a href="https://github.com/AliKhan-1301/F1-Race-Analysis/blob/main/test_sim.mjs">test_sim.mjs</a> checks the two give identical lap times.
+    Full analysis: <a href="https://github.com/AliKhan-1301/F1-Race-Analysis">github.com/AliKhan-1301/F1-Race-Analysis</a>.
+  </footer>
+</main>
+
+<script type="module">
+import { lapTimes, cumulative, sum, bestStrategy, label } from "./sim.js";
+
+const data = await (await fetch("model.json")).json();
+const N = data.total_laps;
+const $ = (id) => document.getElementById(id);
+const COMP = { MEDIUM: "var(--medium)", HARD: "var(--hard)" };
+const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+const signed = (g) => (Math.abs(g) < 0.05 ? "level" : `${g > 0 ? "+" : "−"}${Math.abs(g).toFixed(1)}s`);
+
+const state = { mine: data.python_check.best.strategy.map((s) => [...s]), degX: 1, pitL: data.model.pit_loss, mode: "model", t: 0, playing: false };
+let sim; // current computed race
+
+// ---------- controls ----------
+$("pitL").value = state.pitL;
+function setStrategy(s) { state.mine = s.map((x) => [...x]); renderControls(); update(); }
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () =>
+  setStrategy(b.dataset.preset === "best" ? sim.best.strategy : data.plans[b.dataset.preset])));
+document.querySelectorAll("[data-stops]").forEach((b) => b.addEventListener("click", () => {
+  const stops = +b.dataset.stops, cur = state.mine;
+  if (stops === cur.length - 1) return;
+  setStrategy(stops === 1 ? [["MEDIUM", 31], ["HARD", 39]] : [["MEDIUM", 18], ["HARD", 27], ["HARD", 25]]);
+}));
+["degX", "pitL"].forEach((id) => $(id).addEventListener("input", (e) => { state[id] = +e.target.value; update(); }));
+
+function pitLaps(s) { return cumulative(s.map(([, n]) => n)).slice(0, -1); }
+function fromPits(comps, pits) {
+  const edges = [0, ...pits, N];
+  return comps.map((c, i) => [c, edges[i + 1] - edges[i]]);
+}
+function renderControls() {
+  const s = state.mine, pits = pitLaps(s), comps = s.map(([c]) => c);
+  document.querySelectorAll("[data-stops]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.stops === s.length - 1));
+  const box = $("stints"); box.innerHTML = "";
+  comps.forEach((c, i) => {
+    const row = document.createElement("div"); row.className = "stint";
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", `Stint ${i + 1} tyre`);
+    ["MEDIUM", "HARD"].forEach((x) => sel.add(new Option(x[0] + x.slice(1).toLowerCase(), x, false, x === c)));
+    sel.addEventListener("change", () => { comps[i] = sel.value; setStrategy(fromPits(comps, pits)); });
+    const lbl = document.createElement("span"); lbl.className = "muted"; lbl.textContent = `Stint ${i + 1}`;
+    row.append(lbl, sel); box.append(row);
+    if (i < pits.length) {
+      const l = document.createElement("label"); l.htmlFor = `pit${i}`;
+      l.innerHTML = `Pit on lap <b>${pits[i]}</b>`;
+      const r = document.createElement("input");
+      Object.assign(r, { type: "range", id: `pit${i}`, min: 1, max: N - 1, value: pits[i] });
+      r.addEventListener("input", () => {
+        const p = [...pits]; p[i] = +r.value;
+        // keep stops in order with at least one lap per stint
+        for (let k = i + 1; k < p.length; k++) p[k] = Math.max(p[k], p[k - 1] + 1);
+        for (let k = i - 1; k >= 0; k--) p[k] = Math.min(p[k], p[k + 1] - 1);
+        if (p.some((x) => x < 1 || x > N - 1)) return (r.value = pits[i]);
+        state.mine = fromPits(comps, p); l.querySelector("b").textContent = p[i];
+        pits.splice(0, pits.length, ...p);
+        document.querySelectorAll("#stints input").forEach((el, k) => (el.value = p[k]));
+        update();
+      });
+      box.append(l, r);
+    }
+  });
+}
+
+// ---------- model ----------
+function compute() {
+  const model = { ...data.model, pit_loss: state.pitL,
+    deg: Object.fromEntries(Object.entries(data.model.deg).map(([c, [o, s]]) => [c, [o, s * state.degX]])) };
+  const run = (s) => { const laps = lapTimes(s, model); return { laps, cum: cumulative(laps), total: sum(laps), strategy: s }; };
+  const realRun = (d, s) => { const laps = data.real_laps[d]; return { laps, cum: cumulative(laps), total: sum(laps), strategy: s }; };
+  const key = `${state.degX}|${state.pitL}`;
+  if (!sim || sim.key !== key) sim = { key, best: bestStrategy(N, model) };
+  return { ...sim, you: run(state.mine), nor: run(data.plans.norris), pia: run(data.plans.piastri),
+    realNor: realRun("norris", data.plans.norris), realPia: realRun("piastri", data.plans.piastri) };
+}
+
+function update() {
+  sim = compute();
+  $("degXv").textContent = state.degX === 1 ? "as on race day" : `${state.degX.toFixed(1)}× race day`;
+  $("pitLv").textContent = `${state.pitL.toFixed(1)}s` + (Math.abs(state.pitL - data.model.pit_loss) < 0.05 ? " (measured)" : "");
+  $("warn").textContent = new Set(state.mine.map(([c]) => c)).size < 2 ? "Not legal in a dry race: you must use two different compounds." : "";
+  const tiles = [
+    ["Your race time", fmt(sim.you.total), label(state.mine)],
+    ["vs Norris plan", signed(sim.you.total - sim.nor.total), "M31 / H39"],
+    ["vs Piastri plan", signed(sim.you.total - sim.pia.total), "M18 / H27 / H25"],
+    ["vs model's best", signed(sim.you.total - sim.best.time), label(sim.best.strategy)],
+  ];
+  $("tiles").innerHTML = tiles.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  drawChart();
+  drawReplay();
+}
+
+// ---------- gap chart ----------
+const W = 760, H = 300, M = { l: 44, r: 12, t: 10, b: 28 };
+const svg = $("chart");
+function drawChart() {
+  const ref = sim.nor.cum;
+  const series = [
+    { name: "You", color: "var(--you)", g: sim.you.cum.map((c, i) => c - ref[i]) },
+    { name: "Piastri plan", color: "var(--pia)", g: sim.pia.cum.map((c, i) => c - ref[i]) },
+    { name: "Piastri real", color: "var(--real)", dash: "4 3", g: sim.realPia.cum.map((c, i) => c - sim.realNor.cum[i]) },
+  ];
+  sim.chartSeries = series;
+  const all = series.flatMap((s) => s.g);
+  const lo = Math.min(-5, Math.floor(Math.min(...all) / 5) * 5), hi = Math.max(5, Math.ceil(Math.max(...all) / 5) * 5);
+  const x = (lap) => M.l + ((lap - 1) / (N - 1)) * (W - M.l - M.r);
+  const y = (v) => M.t + ((hi - v) / (hi - lo)) * (H - M.t - M.b);
+  sim.x = x;
+  let out = "";
+  const step = hi - lo > 40 ? 10 : 5;
+  for (let v = lo; v <= hi; v += step)
+    out += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "#5a5b60" : "var(--grid)"}"/><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}s</text>`;
+  out += `<text x="${M.l}" y="${H - 8}">Lap</text>`;
+  for (let l = 10; l <= N; l += 10) out += `<text x="${x(l)}" y="${H - 8}" text-anchor="middle">${l}</text>`;
+  for (const s of series.slice().reverse())
+    out += `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round" points="${s.g.map((v, i) => `${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`;
+  out += `<line id="cursor" y1="${M.t}" y2="${H - M.b}" stroke="#efefef" stroke-opacity=".35" stroke-width="1"/>`;
+  out += `<line id="hover" y1="${M.t}" y2="${H - M.b}" stroke="#efefef" stroke-opacity=".6" style="display:none"/>`;
+  out += `<rect id="hit" x="${M.l}" y="0" width="${W - M.l - M.r}" height="${H}" fill="transparent"/>`;
+  svg.innerHTML = out;
+  $("hit").addEventListener("pointermove", hover);
+  $("hit").addEventListener("pointerleave", () => { $("tip").style.display = "none"; $("hover").style.display = "none"; });
+  $("tbl").innerHTML = `<table><tr><th>Lap</th>${series.map((s) => `<th>${s.name}</th>`).join("")}</tr>` +
+    ref.map((_, i) => `<tr><td>${i + 1}</td>${series.map((s) => `<td>${s.g[i].toFixed(1)}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+function hover(e) {
+  const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W;
+  const lap = Math.min(N, Math.max(1, Math.round(1 + ((px - M.l) / (W - M.l - M.r)) * (N - 1))));
+  const hx = sim.x(lap);
+  $("hover").setAttribute("x1", hx); $("hover").setAttribute("x2", hx); $("hover").style.display = "";
+  const tip = $("tip");
+  tip.innerHTML = `<b>Lap ${lap}</b><br>` + sim.chartSeries.map((s) => `<span style="color:${s.color}">■</span> ${s.name}: ${s.g[lap - 1] >= 0 ? "+" : ""}${s.g[lap - 1].toFixed(1)}s`).join("<br>");
+  tip.style.display = "block";
+  const left = (hx / W) * r.width;
+  tip.style.left = `${left > r.width * 0.6 ? left - tip.offsetWidth - 12 : left + 12}px`;
+  tip.style.top = "12px";
+}
+
+// ---------- replay ----------
+const path = $("trackPath"), L = path.getTotalLength();
+const START = 120; // start/finish line sits 120 units along the path
+function cars() {
+  return state.mode === "model"
+    ? [{ id: "YOU", color: "var(--you)", r: sim.you, lx: 0, ly: -14 }, { id: "NOR", color: "var(--nor)", r: sim.nor, lx: 26, ly: 4 }, { id: "PIA", color: "var(--pia)", r: sim.pia, lx: 0, ly: 24 }]
+    : [{ id: "NOR", color: "var(--nor)", r: sim.realNor, lx: 0, ly: -14 }, { id: "PIA", color: "var(--pia)", r: sim.realPia, lx: 0, ly: 24 }];
+}
+const endTime = () => Math.max(...cars().map((c) => c.r.total));
+function distAt(r, t) { // laps completed (fractional) at race time t
+  const i = r.cum.findIndex((c) => c > t);
+  if (i < 0) return N;
+  return i + (t - (i ? r.cum[i - 1] : 0)) / r.laps[i];
+}
+function timeAt(r, d) {
+  if (d >= N) return r.total;
+  const i = Math.floor(d);
+  return (i ? r.cum[i - 1] : 0) + (d - i) * r.laps[i];
+}
+function tyreAt(s, lapIdx) { // compound and age on lap lapIdx (0-based)
+  let start = 0;
+  for (const [c, n] of s) { if (lapIdx < start + n) return [c, lapIdx - start + 1]; start += n; }
+  const [c, n] = s[s.length - 1]; return [c, n];
+}
+function drawReplay() {
+  const cs = cars(), t = state.t;
+  const rows = cs.map((c) => ({ ...c, d: distAt(c.r, t) })).sort((a, b) => b.d - a.d || a.r.total - b.r.total);
+  const lead = rows[0];
+  $("lap").textContent = `${Math.min(N, Math.floor(lead.d) + 1)} / ${N}` + (lead.d >= N ? "  🏁" : "");
+  $("cars").innerHTML = rows.slice().reverse().map((c) => {
+    const p = path.getPointAtLength(((c.d % 1) * L + START) % L);
+    return `<g transform="translate(${p.x},${p.y})"><circle r="9" fill="${c.color}" stroke="#191919" stroke-width="2"/><text x="${c.lx}" y="${c.ly}" text-anchor="middle" style="fill:#efefef;font-weight:700">${c.id}</text></g>`;
+  }).join("");
+  $("towerTbl").innerHTML = rows.map((c, k) => {
+    const lapIdx = Math.min(N - 1, Math.floor(c.d)), frac = c.d % 1;
+    const [comp, age] = tyreAt(c.r.strategy, lapIdx);
+    const pits = pitLaps(c.r.strategy);
+    const inPit = c.d < N && ((pits.includes(lapIdx + 1) && frac > 0.85) || (pits.includes(lapIdx) && frac < 0.08));
+    const gap = k === 0 ? (c.d >= N ? fmt(c.r.total) : "Leader") : `+${(timeAt(c.r, lead.d) - timeAt(lead.r, lead.d)).toFixed(1)}s`;
+    return `<tr><td class="pos">${k + 1}</td><td class="bar"><span style="background:${c.color}"></span></td><td><b>${c.id}</b>${inPit ? '<span class="pit">PIT</span>' : ""}</td>
+      <td><span class="tyre" style="border-color:${COMP[comp]}">${comp[0]}</span><span class="muted">${age}</span></td><td class="gap">${gap}</td></tr>`;
+  }).join("");
+  $("scrub").value = Math.round((t / endTime()) * 1000);
+  const cur = $("cursor"); if (cur) { const x = sim.x(Math.min(N, Math.max(1, distAt(sim.nor, t) + 1))); cur.setAttribute("x1", x); cur.setAttribute("x2", x); }
+  $("modeNote").textContent = state.mode === "model"
+    ? "All three cars run on the model, so traffic and the standing start are left out."
+    : "Real lap times from the race. Both McLarens spent their first stint in traffic, which the model can't see.";
+}
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+  state.mode = b.dataset.mode; state.t = 0;
+  document.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  drawReplay();
+}));
+$("modeSeg").querySelector("[data-mode=model]").setAttribute("aria-pressed", true);
+$("scrub").addEventListener("input", (e) => { state.t = (e.target.value / 1000) * endTime(); drawReplay(); });
+let last = 0;
+function tick(now) {
+  if (!state.playing) return;
+  state.t = Math.min(endTime(), state.t + ((now - last) / 1000) * +$("speed").value);
+  last = now; drawReplay();
+  if (state.t >= endTime()) { state.playing = false; $("play").textContent = "Replay"; return; }
+  requestAnimationFrame(tick);
+}
+$("play").addEventListener("click", () => {
+  state.playing = !state.playing;
+  if (state.playing) { if (state.t >= endTime()) state.t = 0; last = performance.now(); requestAnimationFrame(tick); }
+  $("play").textContent = state.playing ? "Pause" : "Play";
+});
+
+renderControls();
+update();
+</script>
+</body>
+</html>
