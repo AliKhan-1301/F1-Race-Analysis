@@ -4,6 +4,8 @@ Lando Norris won the 2025 Hungarian Grand Prix by 0.698s from his McLaren team-m
 
 **The question:** where did the 0.7s come from, and could a simple strategy model have called the winning strategy before the race?
 
+**[Open Pitwall, the interactive version →](https://alikhan-1301.github.io/F1-Race-Analysis/)** Replay the Norris/Piastri gap lap by lap, test your own pit strategy against the fitted model, or race all 20 cars on a 3D Hungaroring. Runs in the browser, nothing to install.
+
 ## Key findings
 
 - **The second stop cost Piastri about 18s, and he won back all but 0.7s on track.** His two stops cost about 40s in the pit lane against 22s for Norris's one. Fresher tyres made him about 26s quicker on track, but he also lost 8.8s while Norris had the newer set.
@@ -33,6 +35,7 @@ Lando Norris won the 2025 Hungarian Grand Prix by 0.698s from his McLaren team-m
 - [`strategy.ipynb`](strategy.ipynb): the strategy model, its validation, the ranking and the sensitivity table.
 - [`f1helpers.py`](f1helpers.py): loads lap times and pit stops, adds stints, tyre age and the fuel correction.
 - [`strategy_sim.py`](strategy_sim.py): the race-time model and strategy enumeration.
+- [`docs/`](docs/): the Pitwall web app served on GitHub Pages. `index.html` refits the same model in JavaScript from the Jolpica lap times and reproduces the notebook's numbers (fit, 20.7s pit loss, 2.5s model gap, one-stop 4.3s ahead). The Grand Prix and Sprint pages are simulations with fictional incidents and illustrative tyre wear.
 
 Both `.py` files run a self-check with `python <file>`.
 
